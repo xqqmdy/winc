@@ -350,6 +350,9 @@ impl App {
         new: bool,
         opened: Option<winc_editor::Opened>,
     ) {
+        if self.focus == Focus::CanvasText {
+            self.set_focus(Focus::Editor);
+        }
         let resolved = winc_editor::wsl::resolve_symlink_here(path);
         let path = resolved.as_path();
         if self.open_in_file_page(
@@ -416,6 +419,9 @@ impl App {
         origin: Option<OpenOrigin>,
         open: impl FnOnce(&mut Editor) -> usize,
     ) {
+        if self.focus == Focus::CanvasText {
+            self.set_focus(Focus::Editor);
+        }
         let replace = self.preview_index().map(|at| self.editor.documents[at].id);
         if replace.is_none()
             && let Some(id) = self.tabs.preview.take()
@@ -942,6 +948,9 @@ impl App {
     /// 切换到第 `index` 个文档；它只在其他窗格里打开时先成为前台窗格的标签。下标超出范围时不
     /// 处理。
     pub(in crate::app) fn activate_tab(&mut self, index: usize) {
+        if self.focus == Focus::CanvasText {
+            self.set_focus(Focus::Editor);
+        }
         if index >= self.editor.documents.len() {
             return;
         }

@@ -44,6 +44,12 @@ impl App {
     /// 处理光标离开窗口：清除悬停状态，并解除标签宽度的锁定。
     pub(crate) fn cursor_left(&mut self) {
         self.leave_commit_drag();
+        if self
+            .json_canvas_edge_hover_at(self.mouse_position())
+            .is_some()
+        {
+            self.request_redraw();
+        }
         self.pointer.cursor_inside = false;
         if self.settings.hover.take().is_some() {
             self.request_redraw();

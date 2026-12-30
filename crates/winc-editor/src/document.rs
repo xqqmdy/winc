@@ -304,16 +304,19 @@ pub enum PreviewKind {
     Latex,
     /// Mermaid：整个文件按一张图排版，预览只读。
     Mermaid,
+    /// Obsidian JSON Canvas.
+    Canvas,
 }
 
 impl PreviewKind {
     /// 全部种类。
-    pub const ALL: [PreviewKind; 5] = [
+    pub const ALL: [PreviewKind; 6] = [
         PreviewKind::Svg,
         PreviewKind::Markdown,
         PreviewKind::Table,
         PreviewKind::Latex,
         PreviewKind::Mermaid,
+        PreviewKind::Canvas,
     ];
 
     /// 是否按 Markdown 预览排版（Markdown，以及转换成 Markdown 的 LaTeX、Mermaid）。

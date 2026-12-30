@@ -13,6 +13,9 @@ impl App {
         // 按住修饰键点击不算单按修饰键。
         self.input.taps = Default::default();
         self.dismiss_tooltip();
+        if self.focus == Focus::CanvasText && !self.json_canvas_text_at(self.pointer.mouse) {
+            self.set_focus(Focus::Editor);
+        }
         if self.pointer.drag == Drag::PageCanvas && self.canvas_press(button, 1) {
             return;
         }
@@ -374,7 +377,14 @@ impl App {
             }
         }
 
-        // 画布接收左键、中键和右键，不显示右键菜单。
+        // Route direct Canvas gestures before editor selections.
+        if !on_panel
+            && !self.overlay_covers(x, y)
+            && matches!(self.target_at(x, y), Target::Editor | Target::None)
+            && self.press_json_canvas(button)
+        {
+            return;
+        }
         if self.press_canvas(button) {
             return;
         }

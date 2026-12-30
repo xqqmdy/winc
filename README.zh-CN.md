@@ -28,6 +28,8 @@
 
 此分支提供可单独启用的 [Maki Catppuccin Mocha Markdown 配色](MARKDOWN_MOCHA.md)。
 
+支持原生预览和编辑 [Obsidian JSON Canvas](CANVAS.md)。
+
 ## 概述
 
 winc 是以 Rust 和自研界面库 [CPUI](https://github.com/DEEIX-AI/cpui) 构建的桌面编辑器：约 0.1 秒启动，打开大文件也保持轻量，每一次输入和滚动都即时响应。

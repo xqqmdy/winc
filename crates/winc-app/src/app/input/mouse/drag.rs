@@ -30,6 +30,19 @@ impl App {
 
     /// 处理鼠标移动到窗口坐标 (`x`, `y`)（逻辑像素）：更新悬停、指针样式和进行中的拖动。
     pub(in crate::app) fn on_mouse_move(&mut self, x: f32, y: f32) {
+        if self.move_json_canvas(x, y) {
+            self.pointer.mouse = (x, y);
+            return;
+        }
+        if self
+            .json_canvas_edge_hover_at(self.pointer.mouse)
+            .map(|(_, id, side)| (id, side))
+            != self
+                .json_canvas_edge_hover_at((x, y))
+                .map(|(_, id, side)| (id, side))
+        {
+            self.request_redraw();
+        }
         let moved = self.pointer.mouse != (x, y);
         if self.drag_color_picker(x, y) {
             self.pointer.mouse = (x, y);

@@ -79,6 +79,12 @@ pub enum PromptKind {
     GoTo,
     /// 十六进制视图里转到偏移（`⌃G`）。
     GoToOffset,
+    /// Edit a Canvas card or create a new one.
+    CanvasCard {
+        doc: DocumentId,
+        revision: u64,
+        card: crate::app::preview::canvas::CardPrompt,
+    },
     /// 储藏改动的说明（可为空）。
     Stash,
     /// 储藏这些文件的更改时输入说明。
@@ -113,6 +119,7 @@ impl PromptKind {
                 | Self::RenameBranch { .. }
                 | Self::NewChangelist { .. }
                 | Self::RenameChangelist { .. }
+                | Self::CanvasCard { .. }
         )
     }
 }

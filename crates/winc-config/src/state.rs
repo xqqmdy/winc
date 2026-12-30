@@ -1504,8 +1504,8 @@ fn favorite_branches(json: Option<&Json>) -> BTreeMap<PathBuf, Vec<(bool, String
 
 /// 读取 `previewMode`：对象按种类取各自的方式，字符串用于全部种类。
 fn preview_modes(json: Option<&Json>) -> BTreeMap<String, String> {
-    const KINDS: [&str; 5] = ["markdown", "svg", "table", "latex", "mermaid"];
-    let valid = |mode: &&str| matches!(*mode, "split" | "preview");
+    const KINDS: [&str; 6] = ["markdown", "svg", "table", "latex", "mermaid", "canvas"];
+    let valid = |mode: &&str| matches!(*mode, "source" | "split" | "preview");
     match json {
         Some(Json::Object(modes)) => (modes.iter())
             .filter(|(kind, _)| KINDS.contains(&kind.as_str()))

@@ -914,7 +914,10 @@ impl App {
 
         // 没有可编辑文本的文档（无法打开的文件、图片、SVG 的预览）不处理编辑命令；Markdown 的
         // 预览可以直接编辑。
-        if !doc.edits_text() {
+        let canvas_history = doc.preview_kind() == Some(winc_editor::PreviewKind::Canvas)
+            && doc.preview_mode() == winc_editor::PreviewMode::Preview
+            && matches!(command, Command::Undo | Command::Redo);
+        if !doc.edits_text() && !canvas_history {
             return;
         }
 

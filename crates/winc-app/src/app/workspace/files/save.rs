@@ -27,6 +27,9 @@ impl App {
 
     /// 保存指定文档并保持活动标签，`as_is` 的含义见 [`Self::save_active_as_is`]。
     pub(in crate::app) fn save_tab(&mut self, id: DocumentId, as_is: bool) {
+        if self.focus == Focus::CanvasText && self.editor.active().is_some_and(|d| d.id == id) {
+            self.set_focus(Focus::Editor);
+        }
         let Some(doc) = self.editor.document(id) else {
             return;
         };

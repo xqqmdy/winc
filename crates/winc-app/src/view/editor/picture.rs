@@ -60,6 +60,10 @@ fn draw_split_content(app: &mut App, frame: &mut Frame<'_>, divider: Rect) {
         crate::view::plugin_page::draw_panel(app, frame, tab, area);
         return;
     }
+    if kind == Some(winc_editor::PreviewKind::Canvas) {
+        crate::view::preview::canvas::draw(app, frame, area);
+        return;
+    }
     if kind == Some(winc_editor::PreviewKind::Latex) {
         crate::view::preview::latex::draw(app, frame, area);
         return;

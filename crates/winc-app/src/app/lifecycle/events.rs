@@ -573,13 +573,20 @@ impl App {
             WindowEvent::CursorMoved { .. } if !self.under_cursor() => self.cursor_left(),
             WindowEvent::CursorMoved { position, .. } => {
                 self.frame.frame_log.pointer_moved();
-                self.pointer.cursor_inside = true;
+                let was_inside = std::mem::replace(&mut self.pointer.cursor_inside, true);
                 let scale = self
                     .frame
                     .renderer
                     .as_ref()
                     .map_or(1.0, |renderer| renderer.scale());
                 self.on_mouse_move(position.x as f32 / scale, position.y as f32 / scale);
+                if !was_inside
+                    && self
+                        .json_canvas_edge_hover_at(self.mouse_position())
+                        .is_some()
+                {
+                    self.request_redraw();
+                }
             }
             WindowEvent::CursorLeft { .. } => self.cursor_left(),
             WindowEvent::MouseInput {
@@ -611,6 +618,9 @@ impl App {
     ///
     /// `App` 的实际焦点只在这里改写，绘制后台窗格时临时隐藏。
     pub(in crate::app) fn set_focus(&mut self, focus: Focus) {
+        if self.focus == Focus::CanvasText && focus != Focus::CanvasText {
+            self.finish_canvas_text(true);
+        }
         self.focus = focus;
         self.settle_focus();
     }
@@ -630,6 +640,10 @@ impl App {
     /// 回到文件树和终端。日志已不显示时，日志的输入框把焦点交还编辑区。每个事件处理完之后
     /// 也核对一次，兜住后台任务的完成。焦点离开编辑区时，插件命令输出的卡片随之收起。
     pub(in crate::app) fn settle_focus(&mut self) {
+        if self.focus == Focus::CanvasText && !self.canvas_text_valid() {
+            self.finish_canvas_text(false);
+            self.focus = Focus::Editor;
+        }
         if self.panels.name_input.is_some() && !self.name_input_holds_focus() {
             self.finish_name_input();
         }

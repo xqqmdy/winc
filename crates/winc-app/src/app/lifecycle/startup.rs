@@ -140,6 +140,7 @@ impl App {
                 table_search: Default::default(),
                 split: preview::images::SplitPreview::default(),
                 markdown: preview::markdown::MarkdownPreview::default(),
+                canvas: Default::default(),
                 pdf: preview::pdf::PdfPreview::default(),
                 latex: preview::latex::LatexBuilds::default(),
                 pages: Default::default(),

@@ -362,6 +362,7 @@ pub(in crate::lang) static JSON: Language = Language {
     name: "JSON",
     extensions: &[
         "json",
+        "canvas",
         "jsonc",
         "json5",
         "jsonl",

@@ -4,7 +4,7 @@ This fork supports standalone JSON themes for Winc's native editable Markdown vi
 
 ## Enable a theme
 
-Build the fork with `cargo build --locked -p winc`, then run the resulting `winc` binary instead of the system binary. Copy the example JSON to `~/.config/winc/markdown-themes/maki-mocha.json` and merge this into the existing `markdown` section of `~/.config/winc/config.json`:
+Install the fork with `cargo install --path crates/winc --locked --force`, then run `~/.cargo/bin/winc` instead of the system binary. Copy the example JSON to `~/.config/winc/markdown-themes/maki-mocha.json` and merge this into the existing `markdown` section of `~/.config/winc/config.json`:
 
 ```json
 {

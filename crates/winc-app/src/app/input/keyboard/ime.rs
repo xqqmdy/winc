@@ -23,6 +23,7 @@ enum Recipient {
     Terminal(Option<u16>),
     Dialog(Option<winc_layout::DialogPart>),
     Setting(Option<winc_layout::Setting>),
+    CanvasText(Option<Instant>),
     Other(Focus),
 }
 
@@ -101,6 +102,9 @@ impl App {
                 }
                 None => Recipient::PluginInput(None, None),
             },
+            Focus::CanvasText => {
+                Recipient::CanvasText(self.preview.canvas.inline.as_ref().map(|i| i.started))
+            }
             Focus::PageField => match self.current_page_field_identity() {
                 Some((doc, revision)) => Recipient::Page(Some(doc), Some(revision)),
                 None => Recipient::Page(self.keyboard_page(), None),
@@ -378,6 +382,7 @@ impl App {
                 false
             }
             Focus::Terminal => self.terminal.tab().is_some_and(|t| t.ended.is_none()),
+            Focus::CanvasText => self.canvas_text_valid(),
             Focus::Editor
                 if self
                     .vim_mode()

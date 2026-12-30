@@ -10,6 +10,7 @@ use winc_i18n::t;
 
 use crate::app::{App, NoticeKind, UserEvent};
 
+pub(crate) mod canvas;
 pub(crate) mod images;
 pub(crate) mod latex;
 pub(crate) mod markdown;
@@ -42,12 +43,14 @@ impl App {
             }
         };
         let preview = &mut self.preview;
+        preview.canvas.forget(id);
         forget(
             &mut preview.markdown,
             &mut preview.split,
             &mut preview.picture_cache,
         );
         for pane in self.parked_previews_mut() {
+            pane.canvas.forget(id);
             forget(&mut pane.markdown, &mut pane.split, &mut pane.picture_cache);
         }
     }
@@ -120,6 +123,7 @@ impl App {
 
 /// 各类预览的状态：图片、表格、分栏、Markdown 与 PDF。
 pub(crate) struct PreviewState {
+    pub(crate) canvas: canvas::View,
     /// 图片预览缩放后的图片缓存。
     pub(crate) picture_cache: Option<images::PictureCache>,
     /// 当前图片预览的缩放倍数与滚动位置。
@@ -152,6 +156,7 @@ pub(crate) struct PreviewState {
 /// 随窗格走的预览状态：拆分后每个窗格各有一份，见 [`PreviewState::exchange`]。
 #[derive(Default)]
 pub(crate) struct PanePreview {
+    canvas: canvas::View,
     picture_cache: Option<images::PictureCache>,
     picture_view: images::PictureView,
     table_layout: tables::TableLayout,
@@ -210,6 +215,7 @@ impl PreviewState {
     /// 和 `other` 交换随窗格走的预览状态；PDF 和书的阅读位置不随窗格走。
     pub(crate) fn exchange(&mut self, other: &mut PanePreview) {
         std::mem::swap(&mut self.picture_cache, &mut other.picture_cache);
+        std::mem::swap(&mut self.canvas, &mut other.canvas);
         std::mem::swap(&mut self.picture_view, &mut other.picture_view);
         std::mem::swap(&mut self.table_layout, &mut other.table_layout);
         std::mem::swap(&mut self.split, &mut other.split);

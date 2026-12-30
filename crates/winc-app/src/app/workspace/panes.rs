@@ -313,6 +313,13 @@ impl App {
 
     /// 把窗格 `pane` 换到前台：编辑器的标签和视图状态，以及标签栏的状态一起换。
     pub(in crate::app) fn switch_pane(&mut self, pane: PaneId) -> bool {
+        if self.focus == Focus::CanvasText && self.editor.panes.focused != pane {
+            self.set_focus(Focus::Editor);
+        }
+        self.swap_pane(pane)
+    }
+
+    fn swap_pane(&mut self, pane: PaneId) -> bool {
         let old = self.editor.panes.focused;
         if pane == old {
             return false;
@@ -464,7 +471,7 @@ impl App {
         let glide = self.scroll.glide.take();
         // 折叠动画同样留给前台窗格。
         let fold_motion = self.motion.fold_motion.take();
-        let switched = rects.is_some() && self.switch_pane(pane);
+        let switched = rects.is_some() && self.swap_pane(pane);
         let Some(rects) = rects.filter(|_| switched) else {
             self.scroll.glide = glide;
             self.motion.fold_motion = fold_motion;
@@ -487,7 +494,7 @@ impl App {
         self.place_editor_parts();
         self.sync_wrap();
         let result = f(self);
-        self.switch_pane(back);
+        self.swap_pane(back);
         self.panes.front = front;
         self.layout = saved.0;
         self.rotate_terminal_group(terminal.0);

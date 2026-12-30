@@ -287,6 +287,12 @@ fn draw_surface(app: &mut App, frame: &mut Frame<'_>) -> Option<usize> {
         return None;
     }
     let doc = &app.editor.documents[index];
+    if doc.preview_kind() == Some(winc_editor::PreviewKind::Canvas)
+        && doc.preview_mode() == winc_editor::PreviewMode::Preview
+    {
+        super::preview::canvas::draw(app, frame, app.layout.editor);
+        return None;
+    }
     if doc
         .preview_kind()
         .is_some_and(winc_editor::PreviewKind::typeset)

@@ -34,7 +34,7 @@ impl Document {
     /// 编辑命令、粘贴、查找按它判断；只与编辑区的文本区有关的（折叠、粘滞滚动、逐行追溯）
     /// 仍按 [`Document::shows_text`]。
     pub fn edits_text(&self) -> bool {
-        self.shows_text() || self.rendered
+        self.shows_text() || (self.rendered && self.preview_kind() != Some(PreviewKind::Canvas))
     }
 
     /// 是否可以切换到预览：语言是 SVG、Markdown、LaTeX、Mermaid、CSV 或 TSV 的文本，且不是大文件。
@@ -49,7 +49,17 @@ impl Document {
         if self.unsupported.is_some() || self.title.is_some() {
             return None;
         }
-        let kind = PreviewKind::of(self.highlighter.language())?;
+        let kind = if self
+            .path
+            .as_deref()
+            .and_then(|p| p.extension())
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| e.eq_ignore_ascii_case("canvas"))
+        {
+            PreviewKind::Canvas
+        } else {
+            PreviewKind::of(self.highlighter.language())?
+        };
         // 大文件的原文不在内存中：只有表格可以预览，内容取自磁盘上的文件。
         (!self.is_large() || kind == PreviewKind::Table).then_some(kind)
     }
@@ -110,14 +120,15 @@ impl Document {
         }
         if mode == PreviewMode::Preview {
             self.readonly_before_preview = self.readonly;
-            if kind != PreviewKind::Markdown {
+            if !matches!(kind, PreviewKind::Markdown | PreviewKind::Canvas) {
                 self.readonly = true;
             }
             match kind {
                 PreviewKind::Svg => self.picture = Some(PictureState::Loading),
-                PreviewKind::Markdown | PreviewKind::Latex | PreviewKind::Mermaid => {
-                    self.rendered = true
-                }
+                PreviewKind::Markdown
+                | PreviewKind::Latex
+                | PreviewKind::Mermaid
+                | PreviewKind::Canvas => self.rendered = true,
                 PreviewKind::Table => self.table = Some(TableView::loading(self.revision)),
             }
         }

@@ -50,6 +50,11 @@ pub(super) fn draw_goto(app: &mut App, frame: &mut Frame<'_>) {
                     t!("hex-goto-total", size = size),
                 )
             }
+            crate::app::PromptKind::CanvasCard { .. } => (
+                t!("canvas-card-value"),
+                t!("canvas-card-example"),
+                String::new(),
+            ),
             crate::app::PromptKind::Stash | crate::app::PromptKind::StashFiles { .. } => (
                 t!("workspace-stash-title"),
                 t!("workspace-stash-placeholder"),

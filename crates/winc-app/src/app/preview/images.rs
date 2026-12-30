@@ -14,7 +14,7 @@ use winc_editor::{PictureState, PreviewKind, PreviewMode};
 use winc_preview::image::{self, Picture, Pixels, Source};
 use winc_preview::svg;
 
-use crate::app::{App, UserEvent};
+use crate::app::{App, Focus, UserEvent};
 
 mod copy;
 mod playback;
@@ -352,6 +352,9 @@ impl App {
     /// 接收后台完成的结果：加载好的图片放入对应文档，绘制好的部分放入缩放缓存。
     pub(crate) fn poll_images(&mut self) {
         self.poll_hover_image();
+        if self.preview.canvas.poll() {
+            self.request_redraw();
+        }
         while let Ok(done) = self.preview.images.receiver.try_recv() {
             self.accept_image(done);
         }
@@ -482,6 +485,7 @@ impl App {
         };
         self.editor.preview_defaults[kind as usize] = mode;
         let saved = match mode {
+            PreviewMode::Source if kind == PreviewKind::Canvas => Some("source"),
             PreviewMode::Source => None,
             PreviewMode::Split => Some("split"),
             PreviewMode::Preview => Some("preview"),
@@ -500,6 +504,9 @@ impl App {
 
     /// 当前标签换成 `mode` 显示（标签栏右端的三段切换）。
     pub(in crate::app) fn set_preview_mode(&mut self, mode: PreviewMode) {
+        if self.focus == Focus::CanvasText {
+            self.set_focus(Focus::Editor);
+        }
         // 换了显示方式，键盘先回到文字（只看预览时原本就对着预览）。
         self.preview.markdown.focused = false;
         self.preview.table_layout.focused = false;
@@ -599,8 +606,10 @@ pub(crate) fn preview_defaults(
             .get(preview_key(kind))
             .map(String::as_str)
         {
+            Some("source") => PreviewMode::Source,
             Some("split") => PreviewMode::Split,
             Some("preview") => PreviewMode::Preview,
+            _ if kind == PreviewKind::Canvas => PreviewMode::Preview,
             _ => PreviewMode::Source,
         }
     })
@@ -614,5 +623,6 @@ fn preview_key(kind: PreviewKind) -> &'static str {
         PreviewKind::Table => "table",
         PreviewKind::Latex => "latex",
         PreviewKind::Mermaid => "mermaid",
+        PreviewKind::Canvas => "canvas",
     }
 }

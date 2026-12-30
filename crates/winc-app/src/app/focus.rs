@@ -4,6 +4,8 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Focus {
     Editor,
+    /// Inline Markdown source in a Canvas text card.
+    CanvasText,
     Tree,
     /// 文件树上方的过滤框。
     TreeFilter,

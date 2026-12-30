@@ -28,6 +28,8 @@
 
 This fork offers an opt-in [Maki Catppuccin Mocha palette for editable Markdown](MARKDOWN_MOCHA.md).
 
+[Obsidian JSON Canvas](CANVAS.md) is available as a native editable preview.
+
 ## Overview
 
 winc is a desktop editor built with Rust and [CPUI](https://github.com/DEEIX-AI/cpui), our own UI toolkit. It starts in about a tenth of a second, stays light with large files open, and responds to every keystroke and scroll at once.

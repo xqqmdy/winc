@@ -18,6 +18,10 @@ impl App {
             self.set_cursor_icon(CursorIcon::Default);
             return;
         }
+        if let Some(icon) = self.json_canvas_cursor((x, y)) {
+            self.set_cursor_icon(icon);
+            return;
+        }
         if self.pointer.drag == Drag::PageCanvas {
             self.set_cursor_icon(CursorIcon::Default);
             return;
