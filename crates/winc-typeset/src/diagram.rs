@@ -409,6 +409,7 @@ impl Cx<'_, '_> {
         let para = Para {
             size,
             bold,
+            italic: false,
             color,
             line: 1.35,
             align: Align::Center,

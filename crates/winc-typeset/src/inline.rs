@@ -13,7 +13,7 @@ use winc_preview::markdown::{Align, IMAGE_MARK, Inline, Length, Style};
 
 use super::math::MathBox;
 use super::words;
-use super::{Cx, Flow, Item, Para, Span, TextSlice};
+use super::{Cx, Flow, Item, Para, Role, Span, TextSlice};
 use crate::ImageSlot;
 
 /// 行内文字拆出的一个单位（一个字、图片、行内代码两边的留白）。
@@ -148,7 +148,7 @@ fn inline_links(inline: &Inline) -> Vec<InlineLink> {
 }
 
 impl Cx<'_, '_> {
-    fn style_of(&self, style: Style, colors: &[[u8; 4]], para: Para) -> RunStyle {
+    fn style_of(&self, style: Style, inline: &Inline, para: Para) -> RunStyle {
         let code = style.has(Style::CODE);
         let note = style.has(Style::NOTE);
         let (sup, sub) = (style.has(Style::SUP), style.has(Style::SUB));
@@ -165,11 +165,11 @@ impl Cx<'_, '_> {
         if !code && (para.bold || style.has(Style::STRONG)) {
             font = font.bold();
         }
-        font.italic = style.has(Style::EMPHASIS);
+        font.italic = para.italic || style.has(Style::EMPHASIS);
         let custom = |index: u16| {
             index
                 .checked_sub(1)
-                .and_then(|i| colors.get(i as usize))
+                .and_then(|i| inline.colors.get(i as usize))
                 .copied()
                 .map(|[r, g, b, a]| {
                     Color::hex((u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b))
@@ -184,9 +184,42 @@ impl Cx<'_, '_> {
             } else if let Some(color) = custom(style.color) {
                 color
             } else if style.link != 0 || note {
-                self.colors.link
+                let url = style
+                    .link
+                    .checked_sub(1)
+                    .and_then(|i| inline.links.get(i as usize));
+                let external = url.is_some_and(|url| {
+                    url.starts_with("//")
+                        || url.split_once(':').is_some_and(|(scheme, _)| {
+                            ["http", "https", "mailto", "ftp"]
+                                .iter()
+                                .any(|s| scheme.eq_ignore_ascii_case(s))
+                        })
+                });
+                self.colors
+                    .theme
+                    .color(if external {
+                        Role::ExternalLink
+                    } else {
+                        Role::Link
+                    })
+                    .unwrap_or(self.colors.link)
             } else {
-                para.color
+                let theme = &self.colors.theme;
+                code.then(|| theme.color(Role::InlineCode))
+                    .flatten()
+                    .or_else(|| {
+                        style
+                            .has(Style::STRIKE)
+                            .then(|| theme.color(Role::Strike))
+                            .flatten()
+                    })
+                    .or_else(|| {
+                        (!para.bold && style.has(Style::STRONG))
+                            .then(|| theme.color(Role::Strong))
+                            .flatten()
+                    })
+                    .unwrap_or(para.color)
             },
             background: (!syntax).then(|| custom(style.background)).flatten(),
             flags: style.flags,
@@ -266,7 +299,7 @@ impl Cx<'_, '_> {
         let mut images = inline.images.iter();
         for (range, style) in inline.runs() {
             let run = runs.len();
-            let st = self.style_of(style, &inline.colors, para);
+            let st = self.style_of(style, inline, para);
             runs.push(st);
             if style.has(Style::MATH) {
                 let tex = &inline.text[range.clone()];
@@ -739,7 +772,9 @@ impl Cx<'_, '_> {
                 );
                 // 高亮底色：优先使用行内自定义背景色，否则按主题给出默认荧光笔底色。
                 let color = st.background.unwrap_or_else(|| {
-                    if self.dark {
+                    if let Some(color) = self.colors.theme.color(Role::Highlight) {
+                        color
+                    } else if self.dark {
                         Color::hex(0xbb8009).alpha(0.3)
                     } else {
                         Color::hex(0xfff8c5)

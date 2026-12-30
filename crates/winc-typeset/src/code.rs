@@ -165,11 +165,19 @@ impl Cx<'_, '_> {
             .chars()
             .map(|c| if c == '\t' { ' ' } else { c })
             .collect();
-        let text_color = self.colors.text;
+        let text_color = self
+            .colors
+            .theme
+            .code_token(TokenKind::Text)
+            .unwrap_or(self.colors.text);
         // 每个字的颜色：按语法高亮。
         let mut colors = vec![text_color; chars.len()];
         for token in tokens {
-            let color = (self.token)(token.kind);
+            let color = self
+                .colors
+                .theme
+                .code_token(token.kind)
+                .unwrap_or_else(|| (self.token)(token.kind));
             for c in &mut colors[token.start.min(chars.len())..token.end.min(chars.len())] {
                 *c = color;
             }

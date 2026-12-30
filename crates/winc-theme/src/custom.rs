@@ -458,7 +458,7 @@ fn apply_color(target: &mut Color, value: &Json, path: &str, problems: &mut Vec<
     }
 }
 
-fn parse_color(text: &str) -> Option<Color> {
+pub(super) fn parse_color(text: &str) -> Option<Color> {
     let digits = text.strip_prefix('#')?;
     if !digits.bytes().all(|digit| digit.is_ascii_hexdigit()) {
         return None;

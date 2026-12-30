@@ -6,6 +6,7 @@
 mod custom;
 mod kinds;
 mod list;
+pub mod markdown;
 mod palettes;
 mod veil;
 pub mod vscode;

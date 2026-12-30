@@ -77,17 +77,21 @@ pub(in crate::view) fn draw_check(
     r: Rect,
     checked: bool,
     clip: Rect,
+    [fill, check, border]: [Option<Color>; 3],
 ) {
+    let fill = fill.unwrap_or(p.accent);
+    let check = check.unwrap_or(p.text_on_accent);
+    let border = border.unwrap_or_else(|| p.text_muted.alpha(0.6));
     if checked {
-        frame.rect_clipped(r, 3.0, p.accent, clip);
+        frame.rect_clipped(r, 3.0, fill, clip);
         let (x, y, w, h) = (r.x, r.y, r.w, r.h);
         let mark = [
             Stroke::Line(x + w * 0.26, y + h * 0.52, x + w * 0.43, y + h * 0.69),
             Stroke::Line(x + w * 0.43, y + h * 0.69, x + w * 0.75, y + h * 0.33),
         ];
-        frame.stroke(&mark, 1.5, p.text_on_accent, clip);
+        frame.stroke(&mark, 1.5, check, clip);
     } else {
-        frame.rect_clipped(r, 3.0, p.text_muted.alpha(0.6), clip);
+        frame.rect_clipped(r, 3.0, border, clip);
         frame.surface_clipped(r.inset(1.0, 1.0), 2.0, p.editor_bg, clip);
     }
 }

@@ -314,7 +314,19 @@ fn draw_drag_card(
         (view.height - inset * 2.0).max(1.0),
     );
     let origin = (view.left, view.top - view.offset);
-    draw_card_items(frame, p, &md.images, &entry.block.items, origin, content);
+    draw_card_items(
+        frame,
+        p,
+        &md.images,
+        &entry.block.items,
+        origin,
+        content,
+        if laid.key.theme_revision.is_some() {
+            md.theme.style().task_colors()
+        } else {
+            [None; 3]
+        },
+    );
     let radius = CARD_RADIUS.min(card.h / 2.0);
     let style = StrokeStyle::new(OUTLINE);
     frame.stroke_rounded(card, radius, style, p.accent.alpha(0.45), area);
@@ -330,6 +342,7 @@ fn draw_card_items(
     items: &[Item],
     (left, top): (f32, f32),
     clip: Rect,
+    task_colors: [Option<Color>; 3],
 ) {
     let at = |r: &Rect| Rect::new(left + r.x, top + r.y, r.w, r.h);
     for item in items {
@@ -383,7 +396,9 @@ fn draw_card_items(
                     frame.pixels((r.x, r.y), px.width, px.height, &px.rgba, clip);
                 }
             }
-            Item::Check { rect, checked, .. } => draw_check(frame, p, at(rect), *checked, clip),
+            Item::Check { rect, checked, .. } => {
+                draw_check(frame, p, at(rect), *checked, clip, task_colors)
+            }
             _ => {}
         }
     }

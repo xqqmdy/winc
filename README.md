@@ -26,6 +26,8 @@
   <a href="https://winc.si/downloads"><img alt="Download Winc" src="./.github/assets/download-en.svg" /></a>
 </p>
 
+This fork offers an opt-in [Maki Catppuccin Mocha palette for editable Markdown](MARKDOWN_MOCHA.md).
+
 ## Overview
 
 winc is a desktop editor built with Rust and [CPUI](https://github.com/DEEIX-AI/cpui), our own UI toolkit. It starts in about a tenth of a second, stays light with large files open, and responds to every keystroke and scroll at once.

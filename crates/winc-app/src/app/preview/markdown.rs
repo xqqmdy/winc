@@ -50,6 +50,7 @@ pub(crate) mod slash;
 pub(crate) mod suggest;
 mod table;
 mod targets;
+mod theme;
 pub(crate) mod toolbar;
 mod viewer;
 mod writing;
@@ -196,6 +197,8 @@ pub(crate) struct MarkdownPreview {
     /// `parsed` 的序号：每次换上新的解析结果或就地重新解析其中的块都加 1，排版据此判断结果
     /// 是否变了（见 [`laid::Laid::source`]）。
     pub(crate) parse_serial: usize,
+    /// Cached file-backed style for editable Markdown.
+    pub(crate) theme: theme::Cache,
     /// 标题编号和它所依据的解析结果的序号，见 [`App::heading_numbers`]。
     numbers: Option<(usize, Arc<markdown::numbers::HeadingNumbers>)>,
     /// 标题列表中的标题，文字或编号的设置变化后重新整理。
@@ -460,6 +463,7 @@ impl Default for MarkdownPreview {
             outside_fence: Default::default(),
             parsed: None,
             parse_serial: 0,
+            theme: theme::Cache::default(),
             numbers: None,
             toc_titles: None,
             lines: None,

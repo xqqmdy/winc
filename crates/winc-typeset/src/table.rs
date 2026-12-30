@@ -35,6 +35,7 @@ impl Cx<'_, '_> {
         let para = |header: bool, col: usize| Para {
             size: base,
             bold: header,
+            italic: env.italic,
             color: env.color,
             line: 1.5,
             align: aligns.get(col).copied().unwrap_or(Align::None),

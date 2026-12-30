@@ -746,3 +746,12 @@ fn remote_default_server_dir_and_env_round_trip() {
     assert_eq!(reparsed.remote_server_dir, config.remote_server_dir);
     assert_eq!(reparsed.remote_env, config.remote_env);
 }
+
+#[test]
+fn markdown_theme_round_trips() {
+    assert_eq!(Config::default().markdown_theme, None);
+    let (config, problems) = Config::parse(r#"{"markdown":{"theme":"my-theme"}}"#);
+    assert!(problems.is_empty());
+    assert_eq!(config.markdown_theme.as_deref(), Some("my-theme"));
+    assert_eq!(Config::parse(&config.to_json()).0, config);
+}

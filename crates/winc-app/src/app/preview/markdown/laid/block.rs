@@ -95,6 +95,7 @@ pub(super) fn with_cx<R>(
             [c.r, c.g, c.b, c.a].map(f32::to_bits).hash(h);
         }
         key.images.hash(h);
+        key.theme_revision.hash(h);
         key.numbers.hash(h);
     }));
     let p = &*app.palette;
@@ -116,7 +117,14 @@ pub(super) fn with_cx<R>(
         token: &token,
         surface: p.editor_bg,
         accent: p.accent,
-        colors: Colors::new(p.text, p.text_muted, p.accent, p.dark),
+        colors: {
+            let colors = Colors::new(p.text, p.text_muted, p.accent, p.dark);
+            if key.theme_revision.is_some() {
+                colors.with_theme(markdown.theme.style())
+            } else {
+                colors
+            }
+        },
         dark: p.dark,
         images: &markdown.images,
         image_path: &image_path,
@@ -138,6 +146,7 @@ pub(super) fn with_cx<R>(
     };
     let env = Env {
         color: cx.colors.text,
+        italic: false,
         depth: 0,
     };
     f(&mut cx, env)

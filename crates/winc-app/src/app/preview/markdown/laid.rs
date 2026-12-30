@@ -164,6 +164,8 @@ pub(crate) struct Key {
     pub(crate) base: f32,
     /// 正文颜色。
     pub(crate) text: Color,
+    /// Revision of the optional Markdown theme applied to this layout.
+    pub(crate) theme_revision: Option<u64>,
     /// 底色，决定差异色、强调色混在白底还是黑底上。
     pub(crate) background: Color,
     /// 图片的版本号，有图片读好后就加一。

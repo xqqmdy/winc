@@ -212,10 +212,12 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
         }
     };
     let base = body_size(app);
+    let (theme_revision, theme) = app.markdown_theme();
     let key = Key {
         width,
         base,
         text: p.text,
+        theme_revision,
         background: p.editor_bg,
         images: app.preview.markdown.images_version,
         // 可编辑的预览在左侧按原文编行号，代码块里不再另编。
@@ -225,6 +227,9 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
         bleed,
         headings: app.markdown_numbers_on(),
     };
+    let selection_color = theme
+        .color(winc_theme::markdown::Role::Selection)
+        .unwrap_or(p.selection);
     let source = app.preview.markdown.parse_serial;
     let live = app.live_editing().then(|| app.live_leaf()).flatten();
     let live_key = (live.as_ref()).map(|l| live_key(l, app.preedit_at(Focus::Editor)));
@@ -530,7 +535,7 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
                                 frame.rect_clipped(r, 2.0, color, area);
                             };
                             if let Some((a, b)) = selection {
-                                mark(a, b, p.selection, false);
+                                mark(a, b, selection_color, false);
                             }
                             if let Some((search, current)) = matches {
                                 for &(a, b) in search.matches_in(from, to) {
@@ -547,7 +552,12 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
                             if span.source.is_some() {
                                 for (a, b) in live_marks.into_iter().flatten() {
                                     if a < b {
-                                        mark(from + local(a), from + local(b), p.selection, false);
+                                        mark(
+                                            from + local(a),
+                                            from + local(b),
+                                            selection_color,
+                                            false,
+                                        );
                                     }
                                 }
                             }
@@ -661,7 +671,7 @@ pub(in crate::view) fn draw(app: &mut App, frame: &mut Frame<'_>, area: Rect) {
                         source,
                     } => {
                         let r = at(rect);
-                        draw_check(frame, p, r, *checked, area);
+                        draw_check(frame, p, r, *checked, area, theme.task_colors());
                         // 可点击范围比框向外扩展一圈，较小的框也易于点中。
                         let hit = r.inset(-3.0, -3.0).intersect(area);
                         if hit.w > 0.0 && hit.h > 0.0 {

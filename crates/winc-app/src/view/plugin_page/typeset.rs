@@ -122,6 +122,7 @@ pub(super) fn lay(
     };
     let env = Env {
         color: cx.colors.text,
+        italic: false,
         depth: 0,
     };
     let mut laid = Vec::with_capacity(job.blocks.len());
@@ -257,7 +258,9 @@ pub(super) fn draw(
                     media::pixels(app, frame, (paint.doc, source), rect, clip, true);
                 }
             }
-            Item::Check { rect, checked, .. } => draw_check(frame, p, at(rect), *checked, clip),
+            Item::Check { rect, checked, .. } => {
+                draw_check(frame, p, at(rect), *checked, clip, [None; 3])
+            }
             _ => draw_typeset_items(frame, [item], (left - off, y), page, clip),
         }
     }

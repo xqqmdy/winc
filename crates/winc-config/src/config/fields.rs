@@ -411,6 +411,7 @@ const MARKDOWN: &[Field] = &[
         },
     },
     bool_field!("fitTablesToTextWidth", markdown_fit_tables),
+    string_field!("theme", markdown_theme),
 ];
 
 /// `latex` 一节。

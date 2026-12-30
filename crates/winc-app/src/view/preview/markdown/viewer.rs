@@ -186,6 +186,7 @@ fn lay_diagram(
     };
     let env = Env {
         color: cx.colors.text,
+        italic: false,
         depth: 0,
     };
     cx.diagram_alone(source, zoom, narrow, env)

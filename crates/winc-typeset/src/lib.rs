@@ -13,6 +13,7 @@ use cpui_render::{Color, Font, FontKind, Frame, Rect, Stroke};
 use winc_preview::image::{Picture, Pixels};
 use winc_preview::markdown::{Alert, Align, Block, Inline, Item as ListItem, SourceMap, Style};
 use winc_syntax::TokenKind;
+use winc_theme::markdown::{MarkdownTheme, Role};
 
 /// 一张图片的状态。
 pub enum ImageSlot {
@@ -604,6 +605,7 @@ impl Item {
 /// 16%/8%/4%/2.5%。
 #[derive(Clone, Copy)]
 pub struct Colors {
+    theme: MarkdownTheme,
     /// 正文和标题的颜色。
     pub text: Color,
     /// 次要颜色，六级标题、引用正文、提示块的说明用。
@@ -629,6 +631,7 @@ impl Colors {
     /// 深色、浅色主题各取一组不透明度。
     pub fn new(text: Color, muted: Color, accent: Color, dark: bool) -> Colors {
         Colors {
+            theme: MarkdownTheme::default(),
             text,
             muted,
             link: accent,
@@ -639,6 +642,25 @@ impl Colors {
             table_frame: text.alpha(if dark { 0.14 } else { 0.11 }),
             table_line: text.alpha(if dark { 0.09 } else { 0.07 }),
         }
+    }
+
+    /// Apply optional Markdown styles without changing the global palette.
+    pub fn with_theme(mut self, theme: MarkdownTheme) -> Self {
+        self.theme = theme;
+        self.text = theme.color(Role::Text).unwrap_or(self.text);
+        self.muted = theme.color(Role::Muted).unwrap_or(self.muted);
+        self.code_inline = theme
+            .color(Role::InlineCodeBackground)
+            .unwrap_or(self.code_inline);
+        self.code_block = theme.color(Role::CodeBackground).unwrap_or(self.code_block);
+        self.table_head = theme.color(Role::TableHead).unwrap_or(self.table_head);
+        self.table_frame = theme.color(Role::TableFrame).unwrap_or(self.table_frame);
+        self.table_line = theme.color(Role::TableLine).unwrap_or(self.table_line);
+        self
+    }
+
+    fn list_marker(&self, body: Color) -> Color {
+        self.theme.color(Role::ListMarker).unwrap_or(body)
     }
 
     /// 提示块（`[!NOTE]` 这类）的竖条和标题颜色，按种类区分。
@@ -953,6 +975,8 @@ fn reveal(raw: &Raw) -> (Block, Vec<usize>, bool) {
 /// 块里文字继承的样式：颜色和嵌套深度。
 #[derive(Clone, Copy)]
 pub struct Env {
+    /// Whether inherited prose is italic, as in Mocha blockquotes.
+    pub italic: bool,
     /// 文字颜色，标题、链接会另外覆盖。
     pub color: Color,
     /// 嵌套深度（列表、引用各算一层），决定项目符号的形状和块引用里外边距是否紧凑。
@@ -966,6 +990,7 @@ struct Para {
     size: f32,
     /// 是否加粗（行内代码不加粗）。
     bold: bool,
+    italic: bool,
     color: Color,
     /// 行高与字号之比。
     line: f32,
@@ -1110,7 +1135,11 @@ impl Cx<'_, '_> {
                 let h = rule_height(base);
                 out.items.push(Item::Fill {
                     rect: Rect::new(x, y, width, h),
-                    color: self.colors.border,
+                    color: self
+                        .colors
+                        .theme
+                        .color(Role::Rule)
+                        .unwrap_or(self.colors.border),
                     radius: 0.0,
                 });
                 // 分隔线上没有文字：点击分隔线及其上下各半个外边距时，光标移到它的原文处。
@@ -1223,7 +1252,7 @@ impl Cx<'_, '_> {
         let base = self.base;
         let mid = baseline.map_or(top + base * 0.75, |b| b - base * 0.35);
         let cx = content_x - base * 0.75;
-        let color = env.color;
+        let color = self.colors.list_marker(env.color);
         match env.depth {
             0 => {
                 let r = base * 0.17;
@@ -1307,7 +1336,8 @@ impl Cx<'_, '_> {
                 }
                 (None, Some(start)) => {
                     let marker = format!("{}.", start + i as u64);
-                    self.marker(&marker, content_x, top, baseline, env.color, &mut out.items);
+                    let color = self.colors.list_marker(env.color);
+                    self.marker(&marker, content_x, top, baseline, color, &mut out.items);
                 }
                 (None, None) => self.bullet(content_x, top, baseline, env, &mut out.items),
             }

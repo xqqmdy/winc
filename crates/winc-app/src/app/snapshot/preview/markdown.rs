@@ -340,3 +340,76 @@ fn a_wide_diagram_opens_and_zooms_in_the_full_view() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn markdown_theme_only_styles_the_dark_editable_view() {
+    use cpui_render::Color;
+    use winc_typeset::Item;
+
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("palette.md");
+    std::fs::write(
+        &path,
+        "Intro\n\n# **Heading**\n\n**Bold** and `Code`\n\n> Quote\n\n[Site](https://example.com) and [[Note]]\n",
+    )
+    .unwrap();
+    let mut app = app_with(&path, true);
+    paint(&mut app);
+    app.set_preview_mode(PreviewMode::Preview);
+    settle(&mut app);
+    let style = |app: &App, target: &str| {
+        app.preview
+            .markdown
+            .layout
+            .as_ref()
+            .unwrap()
+            .blocks
+            .iter()
+            .flat_map(|entry| &entry.block.items)
+            .find_map(|item| match item {
+                Item::Text {
+                    text, color, font, ..
+                } if text.as_ref() == target => Some((*color, font.italic)),
+                _ => None,
+            })
+            .unwrap()
+    };
+    let original = style(&app, "Heading");
+    assert_eq!(original.0, app.palette.text);
+
+    let themes = dir.path().join("markdown-themes");
+    std::fs::create_dir(&themes).unwrap();
+    std::fs::write(
+        themes.join("test.json"),
+        r##"{
+        "quoteItalic": true,
+        "colors": { "heading": "#7ACBDA", "strong": "#F5A577", "inlineCode": "#79A4EA",
+        "quote": "#E9D29F", "externalLink": "#7ACBDA", "link": "#E5B2D7" }
+    }"##,
+    )
+    .unwrap();
+    app.store.config_path = Some(dir.path().join("config.json"));
+    app.config.markdown_theme = Some("test".into());
+    paint(&mut app);
+    for (text, color, italic) in [
+        ("Heading", 0x7acbda, false),
+        ("Bold", 0xf5a577, false),
+        ("Code", 0x79a4ea, false),
+        ("Quote", 0xe9d29f, true),
+        ("Site", 0x7acbda, false),
+        ("Note", 0xe5b2d7, false),
+    ] {
+        assert_eq!(style(&app, text), (Color::hex(color), italic), "{text}");
+    }
+    assert_eq!(app.palette.text, original.0);
+
+    app.set_preview_mode(PreviewMode::Split);
+    settle(&mut app);
+    assert_eq!(style(&app, "Heading"), original);
+
+    app.set_preview_mode(PreviewMode::Preview);
+    app.set_theme(winit::window::Theme::Light);
+    settle(&mut app);
+    assert!(app.markdown_theme().0.is_none());
+    assert_eq!(style(&app, "Heading").0, app.palette.text);
+}

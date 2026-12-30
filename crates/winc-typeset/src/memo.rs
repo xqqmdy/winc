@@ -233,6 +233,7 @@ impl Para {
             v.to_bits().hash(h);
         }
         self.bold.hash(h);
+        self.italic.hash(h);
         self.align.hash(h);
     }
 }

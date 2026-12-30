@@ -18,14 +18,17 @@ impl Cx<'_, '_> {
         let base = self.base;
         let scale = [2.0, 1.5, 1.25, 1.0, 0.875, 0.85][(level as usize).clamp(1, 6) - 1];
         let size = base * scale;
-        let color = if level == 6 {
-            self.colors.muted
-        } else {
-            env.color
-        };
+        let color = self.colors.theme.color(Role::Heading).unwrap_or_else(|| {
+            if level == 6 {
+                self.colors.muted
+            } else {
+                env.color
+            }
+        });
         let para = Para {
             size,
             bold: true,
+            italic: env.italic,
             color,
             line: 1.25,
             align: Align::None,
@@ -117,9 +120,17 @@ impl Cx<'_, '_> {
         let (bar_color, env) = match alert {
             Some(alert) => (Colors::alert(self.dark, alert), env),
             None => (
-                self.colors.border,
+                self.colors
+                    .theme
+                    .color(Role::QuoteBorder)
+                    .unwrap_or(self.colors.border),
                 Env {
-                    color: self.colors.muted,
+                    color: self
+                        .colors
+                        .theme
+                        .color(Role::Quote)
+                        .unwrap_or(self.colors.muted),
+                    italic: self.colors.theme.quote_italic || env.italic,
                     ..env
                 },
             ),
@@ -256,6 +267,7 @@ impl Cx<'_, '_> {
         Para {
             size: self.base,
             bold: false,
+            italic: env.italic,
             color: env.color,
             line: 1.5,
             align: Align::None,
